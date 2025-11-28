@@ -18,17 +18,19 @@ import reportesRoutes from "./routes/reportes.js";
 
 const app = express();
 
+// __dirname dentro de /src
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Vistas y estáticos dentro de /src
 app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "view"));
+app.set("views", path.join(__dirname, "view"));      // src/view
 
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(path.join(__dirname, "public"))); // src/public
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-
+// SESSION
 app.use(
   session({
     secret: "1234",
@@ -37,11 +39,13 @@ app.use(
   })
 );
 
+// Usuario disponible en todas las vistas
 app.use((req, res, next) => {
   res.locals.usuario = req.session.usuario || null;
   next();
 });
 
+// Middleware de login
 function requireLogin(req, res, next) {
   if (!req.session.usuario) return res.redirect("/login");
   next();
@@ -54,13 +58,10 @@ function requireRole(rolesPermitidos) {
 
   return (req, res, next) => {
     if (!req.session.usuario) return res.redirect("/login");
-
     const rolUsuario = req.session.usuario.rol;
-
     if (!roles.includes(rolUsuario)) {
       return res.status(403).send("Acceso denegado");
     }
-
     next();
   };
 }
@@ -68,6 +69,7 @@ function requireRole(rolesPermitidos) {
 app.use(authRoutes);
 
 app.use(requireLogin);
+
 app.get("/", (req, res) => res.redirect("/index"));
 
 app.get("/index", (req, res) => {
